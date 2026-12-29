@@ -1,0 +1,26 @@
+import { Router } from 'express';
+import * as c from '../controllers/rentalController.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { inspectionBody, inspectionConfirmBody, depositBody, depositUpdateBody, complaintBody, complaintUpdateBody, complaintReopenBody, idParam, preferenceBody, bookingIdParam } from '../validators/schemas.js';
+
+const router = Router();
+router.use(requireAuth);
+router.get('/inspections', c.listInspections);
+router.post('/inspections', validate({ body: inspectionBody }), c.createInspection);
+router.patch('/inspections/:id/confirm', validate({ params: idParam, body: inspectionConfirmBody }), c.confirmInspection);
+router.get('/deposits', c.listDeposits);
+router.post('/deposits', requireRole('landlord'), validate({ body: depositBody }), c.createDeposit);
+router.patch('/deposits/:id', validate({ params: idParam, body: depositUpdateBody }), c.updateDeposit);
+router.get('/complaints', c.listComplaints);
+router.post('/complaints', requireRole('tenant'), validate({ body: complaintBody }), c.createComplaint);
+router.patch('/complaints/:id', requireRole('landlord'), validate({ params: idParam, body: complaintUpdateBody }), c.updateComplaint);
+router.patch('/complaints/:id/reopen', requireRole('tenant'), validate({ params: idParam, body: complaintReopenBody }), c.reopenComplaint);
+router.get('/notifications', c.notifications);
+router.patch('/notifications/read-all', c.readAllNotifications);
+router.patch('/notifications/:id/read', validate({ params: idParam }), c.readNotification);
+router.get('/favourites', requireRole('tenant'), c.listFavourites);
+router.patch('/favourites/:id', requireRole('tenant'), validate({ params: idParam }), c.toggleFavourite);
+router.get('/preferences', requireRole('tenant'), c.getPreferences);
+router.put('/preferences', requireRole('tenant'), validate({ body: preferenceBody }), c.savePreferences);
+export default router;
